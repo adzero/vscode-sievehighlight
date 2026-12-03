@@ -52,6 +52,134 @@
 			<key>name</key>
 			<string>keyword.operator.sieve</string>
 		</dict>
+		<!-- Track string lists and check their separators. -->
+		<dict>
+			<key>begin</key>
+			<string>\[</string>
+			<key>end</key>
+			<string>(?&lt;=\])|\]</string>
+			<key>name</key>
+			<string>meta.string-list.sieve</string>
+			<key>patterns</key>
+			<array>
+				<!-- After a line-ending string, wait for a comma or closing bracket. -->
+				<dict>
+					<key>begin</key>
+					<string>(?&lt;=")\s*$</string>
+					<key>end</key>
+					<string>(?=,|\])</string>
+					<key>name</key>
+					<string>meta.string-list.separator.sieve</string>
+					<key>patterns</key>
+					<array>
+						<!-- Mark indentation before a string that is missing a comma. -->
+						<dict>
+							<key>match</key>
+							<string>[ \t]+(?=")</string>
+							<key>name</key>
+							<string>invalid.illegal.sieve</string>
+						</dict>
+						<!-- Mark the opening quote of a string that is missing a comma. -->
+						<dict>
+							<key>begin</key>
+							<string>(["])</string>
+							<key>beginCaptures</key>
+							<!-- Apply the error scope to the opening-quote capture. -->
+							<dict>
+								<key>1</key>
+								<!-- Style capture 1 as invalid. -->
+								<dict>
+									<key>name</key>
+									<string>invalid.illegal.sieve</string>
+								</dict>
+							</dict>
+							<key>end</key>
+							<string>([^\\]?\1)</string>
+							<key>name</key>
+							<string>string.quoted.sieve</string>
+						</dict>
+						<!-- Skip line comments while waiting for a separator. -->
+						<dict>
+							<key>match</key>
+							<string>\#.*</string>
+							<key>name</key>
+							<string>comment.line.hash.sieve</string>
+						</dict>
+						<!-- Skip block comments while waiting for a separator. -->
+						<dict>
+							<key>begin</key>
+							<string>/\*</string>
+							<key>end</key>
+							<string>\*/</string>
+							<key>name</key>
+							<string>comment.block.sieve</string>
+						</dict>
+					</array>
+				</dict>
+				<!-- Mark a comma and spaces immediately before a closing bracket. -->
+				<dict>
+					<key>match</key>
+					<string>,[ \t]*(?=\])</string>
+					<key>name</key>
+					<string>invalid.illegal.sieve</string>
+				</dict>
+				<!-- Track a comma across lines until the next item or closing bracket. -->
+				<dict>
+					<key>begin</key>
+					<string>,</string>
+					<key>end</key>
+					<string>(\])|(?=[^\s/#\]])|(?=/[^*])</string>
+					<key>endCaptures</key>
+					<!-- Apply the error scope when the comma is followed by a bracket. -->
+					<dict>
+						<key>1</key>
+						<!-- Style the closing-bracket capture as invalid. -->
+						<dict>
+							<key>name</key>
+							<string>invalid.illegal.sieve</string>
+						</dict>
+					</dict>
+					<key>patterns</key>
+					<array>
+						<!-- Mark indentation immediately before a trailing bracket. -->
+						<dict>
+							<key>match</key>
+							<string>[ \t]+(?=\])</string>
+							<key>name</key>
+							<string>invalid.illegal.sieve</string>
+						</dict>
+						<!-- Skip line comments after a comma. -->
+						<dict>
+							<key>match</key>
+							<string>\#.*</string>
+							<key>name</key>
+							<string>comment.line.hash.sieve</string>
+						</dict>
+						<!-- Skip block comments after a comma. -->
+						<dict>
+							<key>begin</key>
+							<string>/\*</string>
+							<key>end</key>
+							<string>\*/</string>
+							<key>name</key>
+							<string>comment.block.sieve</string>
+						</dict>
+					</array>
+				</dict>
+				<!-- Mark whitespace between strings missing a same-line comma. -->
+				<dict>
+					<key>match</key>
+					<string>(?&lt;=")\s+(?=")</string>
+					<key>name</key>
+					<string>invalid.illegal.sieve</string>
+				</dict>
+				<!-- Reuse the main grammar for other content inside a list. -->
+				<dict>
+					<key>include</key>
+					<string>$base</string>
+				</dict>
+			</array>
+		</dict>
 		<dict>
 			<key>match</key>
 			<string>(\d[K|M|G]?)</string>

@@ -16,6 +16,17 @@
         "Programming Languages"
     ],
     "contributes": {
+        "configurationDefaults": {
+            "editor.tokenColorCustomizations": {
+                "textMateRules": [{
+                    "scope": "invalid.illegal.sieve",
+                    "settings": {
+                        "foreground": "#ff2222",
+                        "fontStyle": "underline bold"
+                    }
+                }]
+            }
+        },
         "languages": [{
             "id": "sieve",
             "aliases": ["Sieve", "sieve"],
